@@ -11,47 +11,130 @@
 <main id="home"><section class="hero"><div class="hero-photo" role="img" aria-label="Corredor de arquivos antigos"></div><div class="hero-content"><p class="eyebrow">Convite / confirmação de presença</p><h1>O <em>último</em> turno</h1><p>Confirme sua participação abaixo. Após a confirmação, você receberá acesso ao link do temporizador.</p><div class="actions"><a href="#registro" class="action">Confirmar presença <span aria-hidden="true">↘</span></a></div></div><div class="photo-label">CONVITE · CONFIRMAÇÃO</div></section>
 <section class="stats" aria-label="Informações do evento"><div class="stat"><small>Tipo</small><span>Confirmação</span></div><div class="stat"><small>Participação</small><span>Mediante inscrição</span></div><div class="stat"><small>Situação</small><span id="situation">Aguardando resposta</span></div></section>
 <section class="section" id="registro"><p class="eyebrow">Registro de presença</p><h2>Confirme sua participação</h2><div class="cards" id="registration-cards"><article class="paper"><div class="paper-top"><small>FORMULÁRIO / PRESENÇA</small><span class="stamp">CONVITE</span></div><h3>Um lugar reservado para você</h3><p>Para registrar sua presença, informe seu nome e confirme sua participação.</p><div class="how"><strong>COMO FUNCIONA</strong><p>Sua confirmação será registrada assim que o formulário for enviado. Em seguida, o link do temporizador aparecerá nesta página.</p></div><div class="paper-foot">CONFIRMAÇÃO DE PRESENÇA · REGISTRO INDIVIDUAL</div></article>
-<article class="form-card"><p class="eyebrow">Confirmação de presença</p><h3>Você estará presente?</h3><p>Informe seu nome para confirmar sua participação.</p><noscript><p style="color:#f3a396">Ative o JavaScript ou baixe este arquivo e abra no Chrome ou Edge para confirmar a presença.</p></noscript><p id="preview-warning" style="color:#f3a396;font-size:12px">Se este aviso continuar visível, o JavaScript não está ativo. Extraia o arquivo ZIP e abra o index.html diretamente no Chrome ou Edge.</p><form id="rsvp" action="#registro" autocomplete="off"><label class="field-label" for="name">Nome *</label><input id="name" class="name" placeholder="Seu nome" autocomplete="off" required maxlength="60" minlength="2" name="name"><button type="submit" class="action" id="submit" disabled>Confirmar presença</button><small class="privacy">O nome informado ficará visível na lista de presença após a confirmação. Você pode usar um apelido.</small></form><div class="status" id="message" role="status" aria-live="polite"></div><div class="form-foot" id="form-foot">O link será exibido após o envio da confirmação</div></article></div>
-<article id="success" class="confirmation-paper" hidden aria-labelledby="confirmation-title"><span class="stamp">PRESENÇA CONFIRMADA</span><h3 id="confirmation-title" tabindex="-1">Você confirmou sua presença.</h3><p>Sua confirmação foi registrada. Use o link abaixo para acessar o temporizador.</p><p id="storage-note" hidden style="font-size:11px;color:#685739">O navegador bloqueou o armazenamento permanente. Nesta demonstração, a confirmação e a lista ficam disponíveis somente enquanto esta página estiver aberta.</p><div class="confirmation-actions"><a href="https://relogioonline.com.br/temporizador/Scaperoom/2026-12-17T10:00:00/" target="_blank" rel="noopener noreferrer" class="action" id="timer-link">Tempo para início <span aria-hidden="true">↗</span></a><button type="button" class="action" id="success-list">Ver participantes confirmados <span aria-hidden="true">♙</span></button></div></article></section></main>
+<article class="form-card"><p class="eyebrow">Confirmação de presença</p><h3>Você estará presente?</h3><p>Informe seu nome para confirmar sua participação.</p><noscript><p style="color:#f3a396">Ative o JavaScript no navegador para confirmar a presença.</p></noscript><p id="preview-warning" style="color:#f3a396;font-size:12px">Se este aviso continuar visível, abra o site publicado no navegador com JavaScript ativado.</p><form id="rsvp" action="#registro" autocomplete="off"><label class="field-label" for="name">Nome *</label><input id="name" class="name" placeholder="Seu nome" autocomplete="off" required maxlength="60" minlength="2" name="name"><button type="submit" class="action" id="submit" disabled>Confirmar presença</button><small class="privacy">Use um apelido, sem sobrenome. O nome informado será armazenado online e ficará visível a qualquer pessoa que confirmar presença.</small></form><div class="status" id="message" role="status" aria-live="polite"></div><div class="form-foot" id="form-foot">O link será exibido após o envio da confirmação</div></article></div>
+<article id="success" class="confirmation-paper" hidden aria-labelledby="confirmation-title"><span class="stamp">PRESENÇA CONFIRMADA</span><h3 id="confirmation-title" tabindex="-1">Você confirmou sua presença.</h3><p>Sua confirmação foi registrada. Use o link abaixo para acessar o temporizador.</p><p id="saved-name" hidden></p><div class="confirmation-actions"><a href="https://relogioonline.com.br/temporizador/Scaperoom/2026-12-17T10:00:00/" target="_blank" rel="noopener noreferrer" class="action" id="timer-link">Tempo para início <span aria-hidden="true">↗</span></a><button type="button" class="action" id="success-list">Ver participantes confirmados <span aria-hidden="true">♙</span></button><button type="button" class="action" id="another-person">Confirmar outra pessoa</button></div><p id="session-message" role="status" style="margin-top:14px;font-size:12px" hidden></p></article></section></main>
 <main id="timer" hidden class="timer-screen"><p class="eyebrow">Arquivo ADM / acesso ao temporizador</p><h1>O último turno</h1><div class="clock" id="clock">-- : -- : --</div><p id="clock-info">Aguardando programação do evento.</p><a class="action" href="?">Voltar ao convite</a></main>
 <footer><span>Arquivo ADM © Departamento de Arquivos Administrativos</span><span>Confirmação de presença</span></footer></div>
 <dialog id="participants" class="modal"><div class="modal-head"><span class="eyebrow">Arquivo ADM / registro</span><button type="button" class="close" id="close-list" aria-label="Fechar">×</button></div><h2>Participantes confirmados</h2><p id="participant-count" class="modal-note" role="status"></p><ul id="participant-list" class="participant-list"></ul><p id="list-mode" class="modal-note"></p></dialog>
 <script>
+
 const $=id=>document.getElementById(id);
-const shared=false && location.protocol!=='file:';
-const key='ultimo-turno-participantes-oficial-v2';
 const timerUrl='https://relogioonline.com.br/temporizador/Scaperoom/2026-12-17T10:00:00/';
-const temporaryStore = new Map();
-let storageUnavailable = false;
-function readLocal(k,fallback){
-  if(temporaryStore.has(k)) return temporaryStore.get(k);
-  try{return JSON.parse(window.localStorage.getItem(k)) ?? fallback;}
-  catch(e){storageUnavailable=true;return fallback;}
-}
-function writeLocal(k,v){
-  temporaryStore.set(k,v);
-  try{window.localStorage.setItem(k,JSON.stringify(v));return true;}
-  catch(e){storageUnavailable=true;return false;}
+const firebaseConfig={
+ apiKey:'AIzaSyDGf2WdPU2-G79dV-vlJfNK_zlU2-o0_Vc',
+ authDomain:'scaperoom-54126.firebaseapp.com', projectId:'scaperoom-54126',
+ storageBucket:'scaperoom-54126.firebasestorage.app', messagingSenderId:'151553152438',
+ appId:'1:151553152438:web:c5d56a139504c6220bdd17'
+};
+let connection, stopList, registered=false, submitting=false, restoring=true;
+const draftKey="ultimo-turno-rascunho-v1";
+function saveDraft(){try{sessionStorage.setItem(draftKey,$("name").value);}catch{}}
+function clearDraft(){try{sessionStorage.removeItem(draftKey);}catch{}}
+function readDraft(){try{return sessionStorage.getItem(draftKey)||"";}catch{return "";}}
+function connect(){
+ if(!connection) connection=(async()=>{
+  const base='https://www.gstatic.com/firebasejs/13.5.0/';
+  const [appSDK,authSDK,dbSDK]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
+  const app=appSDK.initializeApp(firebaseConfig);
+  const auth=authSDK.getAuth(app);
+  await auth.authStateReady();
+  const db=dbSDK.getFirestore(app);
+  return {auth,db,authSDK,dbSDK};
+ })().catch(err=>{connection=null;throw err});
+ return connection;
 }
 function normalized(s){return s.trim().replace(/\s+/g,' ')}
-function compare(s){return s.normalize('NFKC').toLocaleLowerCase('pt-BR')}
-async function api(path,options){const res=await fetch(path,options);let data;try{data=await res.json()}catch{throw Error('O servidor de inscrições não respondeu corretamente.')}if(!res.ok)throw Error(data.error||'Não foi possível concluir a solicitação.');return data}
-function localNames(){const list=readLocal(key,[]);return Array.isArray(list)?list.filter(n=>typeof n==='string'):[]}
-async function register(name){if(shared)return api('/api/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name})});const list=localNames();const found=list.find(n=>compare(n)===compare(name));if(!found){list.push(name);writeLocal(key,list)}return {name:found||name,timerUrl}}
-function confirmed(name,url,focus=false){$('situation').textContent='Presença confirmada';$('timer-link').href=typeof url==='string'&&/^https?:\/\//i.test(url)?url:timerUrl;$('registration-cards').hidden=true;$('success').hidden=false;$('storage-note').hidden=shared||!storageUnavailable;if(focus){$('confirmation-title').focus({preventScroll:true});$('registro').scrollIntoView({block:'start'});}}
-$('rsvp').addEventListener('submit',async e=>{e.preventDefault();const name=normalized($('name').value);if(name.length<2||name.length>60){$('message').classList.add('error');$('message').textContent='Informe um nome entre 2 e 60 caracteres.';$('name').focus();return}if($('submit').disabled)return;$('submit').disabled=true;$('message').textContent='Registrando...';$('message').classList.remove('error');try{const data=await register(name);confirmed(data.name,data.timerUrl,true);$('message').textContent=''}catch(err){$('message').classList.add('error');$('message').textContent=err.message||'Não foi possível registrar.'}finally{$('submit').disabled=false}});
-async function showList(){const modal=$('participants');if(!modal.open)modal.showModal();$('participant-list').replaceChildren();$('participant-count').textContent='Carregando registros...';$('list-mode').textContent=shared?'Nomes informados no formulário de presença.':(storageUnavailable?'Demonstração: registros temporários desta página.':'Demonstração: registros deste navegador.');try{const list=shared?(await api('/api/participants')).participants:localNames();list.sort((a,b)=>a.localeCompare(b,'pt-BR'));$('participant-count').textContent=list.length?`${list.length} participante(s) confirmado(s)`:'Nenhuma confirmação registrada.';for(const name of list){const li=document.createElement('li');li.textContent=name;$('participant-list').append(li)}}catch{$('participant-count').textContent='Não foi possível carregar os participantes.'}}
-$('success-list').addEventListener('click',showList);$('close-list').addEventListener('click',()=>$('participants').close());
-$('preview-warning').hidden=true; $('submit').disabled=false;
-function resetForm(){
-  $('rsvp').reset(); $('name').value='';
-  $('registration-cards').hidden=false; $('success').hidden=true;
-  $('situation').textContent='Aguardando resposta';
-  $('message').textContent=''; $('message').classList.remove('error'); $('submit').disabled=false;
-  if($('participants').open) $('participants').close();
+function compare(s){return normalized(s).normalize('NFKC').toLocaleLowerCase('pt-BR')}
+function errorText(e){
+ if(e.code==='auth/operation-not-allowed'||e.code==='auth/admin-restricted-operation')return 'A autenticação anônima ainda não está ativada no Firebase.';
+ if(e.code==='permission-denied')return 'O banco recusou o acesso. Verifique as regras publicadas no Firestore.';
+ if(e.code==='auth/unauthorized-domain')return 'O domínio do site não está autorizado no Firebase Authentication.';
+ if(e.code==='unavailable'||e.code==='auth/network-request-failed')return 'Sem conexão com o banco. Verifique a internet e tente novamente.';
+ if(e.code==='auth/too-many-requests')return 'Limite temporário de inscrições atingido. Tente novamente mais tarde.';
+ return 'Não foi possível conectar ou registrar. Confira a internet e a configuração do Firebase.';
 }
-try { localStorage.removeItem('ultimo-turno-meu-registro-v1'); localStorage.removeItem('ultimo-turno-temporizador-v1'); } catch(e) {}
-resetForm();
-window.addEventListener('pageshow',e=>{if(e.persisted)resetForm();});
-if(new URLSearchParams(location.search).has('temporizador')){location.replace(timerUrl)}
+async function register(name){
+ const {auth,db,authSDK,dbSDK}=await connect();
+ const user=auth.currentUser||(await authSDK.signInAnonymously(auth)).user;
+ const ref=dbSDK.doc(db,'participantes',user.uid);
+ const existing=await dbSDK.getDocFromServer(ref);
+ if(existing.exists()){
+  if(compare(existing.data().nome)!==compare(name)) throw new Error('Este registro já foi enviado. Atualize a página e use Confirmar outra pessoa.');
+ }else{
+  await dbSDK.setDoc(ref,{nome:name,confirmadoEm:dbSDK.serverTimestamp()});
+ }
+ registered=true;
+ return existing.exists()?existing.data().nome:name;
+}
+function confirmed(name,scroll=false){
+ registered=true;clearDraft();
+ $("saved-name").textContent="Registro: "+name;$("saved-name").hidden=false;
+ $('situation').textContent='Presença confirmada';
+ $('registration-cards').hidden=true;$('success').hidden=false;
+ if(scroll)$('registro').scrollIntoView({block:'start'});
+}
+$('rsvp').addEventListener('submit',async e=>{
+ e.preventDefault();const name=normalized($('name').value);
+ if(name.length<2||name.length>60){$('message').classList.add('error');$('message').textContent='Informe um nome ou apelido entre 2 e 60 caracteres.';$('name').focus();return;}
+ if(submitting||registered||restoring)return;
+ submitting=true;$('submit').disabled=true;$('message').classList.remove('error');$('message').textContent='Registrando no banco online...';
+ try{const saved=await register(name);confirmed(saved,true);$('message').textContent='';}
+ catch(err){$('message').classList.add('error');$('message').textContent=errorText(err);if(err.message&&err.message.startsWith('Este registro'))$('message').textContent=err.message;console.error(err);}
+ finally{submitting=false;$('submit').disabled=false;}
+});
+function renderList(snapshot){
+ const unique=new Map();
+ snapshot.forEach(d=>{const name=d.data().nome;if(typeof name==='string'&&!unique.has(compare(name)))unique.set(compare(name),name);});
+ const names=[...unique.values()].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+ $('participant-list').replaceChildren();
+ $('participant-count').textContent=names.length?`${names.length} nome(s) confirmado(s)`:'Nenhuma confirmação registrada.';
+ for(const name of names){const li=document.createElement('li');li.textContent=name;$('participant-list').append(li);}
+ $('list-mode').textContent=snapshot.metadata.fromCache?'Conexão indisponível: mostrando dados em cache.':'Lista compartilhada online. Nomes iguais aparecem uma vez.';
+}
+async function showList(){
+ if(!registered)return;
+ const modal=$('participants');if(!modal.open)modal.showModal();
+ $('participant-list').replaceChildren();$('participant-count').textContent='Carregando registros...';$('list-mode').textContent='';
+ if(stopList){stopList();stopList=null;}
+ try{const {db,dbSDK}=await connect();if(!modal.open)return;
+ stopList=dbSDK.onSnapshot(dbSDK.collection(db,'participantes'),{includeMetadataChanges:true},renderList,err=>{$('participant-count').textContent=errorText(err);console.error(err);});
+ }catch(err){$('participant-count').textContent=errorText(err);}
+}
+$('success-list').addEventListener('click',showList);
+$('close-list').addEventListener('click',()=>$('participants').close());
+$('participants').addEventListener('close',()=>{if(stopList){stopList();stopList=null;}});
+$('preview-warning').hidden=true;
+$('name').value=readDraft();
+$('name').addEventListener('input',saveDraft);
+async function restore(){
+ restoring=true;$('submit').disabled=true;
+ $('message').classList.remove('error');$('message').textContent='Verificando confirmação anterior...';
+ try{
+  const {auth,db,dbSDK}=await connect();
+  if(auth.currentUser){
+   const snap=await dbSDK.getDocFromServer(dbSDK.doc(db,'participantes',auth.currentUser.uid));
+   if(snap.exists())confirmed(snap.data().nome);
+  }
+  $('message').textContent='';
+ }catch(err){$('message').classList.add('error');$('message').textContent=errorText(err)+' Atualize a página para tentar novamente.';console.error(err);}
+ finally{restoring=false;$('submit').disabled=false;}
+}
+$('another-person').addEventListener('click',async()=>{
+ if(submitting||restoring)return;
+ if(!window.confirm('Iniciar outra confirmação neste aparelho? O registro anterior continuará no banco, mas esta sessão será encerrada.'))return;
+ submitting=true;$('another-person').disabled=true;
+ try{
+  const {auth,authSDK}=await connect();await authSDK.signOut(auth);
+  registered=false;clearDraft();$('rsvp').reset();$('name').value='';
+  $('saved-name').textContent='';$('saved-name').hidden=true;
+  $('session-message').hidden=true;$('session-message').textContent='';
+  $('success').hidden=true;$('registration-cards').hidden=false;
+  $('situation').textContent='Aguardando resposta';$('message').textContent='';$('message').classList.remove('error');$('submit').disabled=false;
+  $('name').focus();
+ }catch(err){$('session-message').hidden=false;$('session-message').textContent=errorText(err);}
+ finally{submitting=false;$('another-person').disabled=false;}
+});
+restore();
+if(new URLSearchParams(location.search).has('temporizador'))location.replace(timerUrl);
+
 </script></body></html>
