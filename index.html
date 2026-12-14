@@ -14,7 +14,7 @@
 <article class="form-card"><p class="eyebrow">Confirmação de presença</p><h3>Você estará presente?</h3><p>Informe seu nome para confirmar sua participação.</p><noscript><p style="color:#f3a396">Ative o JavaScript no navegador para confirmar a presença.</p></noscript><p id="preview-warning" style="color:#f3a396;font-size:12px">Se este aviso continuar visível, abra o site publicado no navegador com JavaScript ativado.</p><form id="rsvp" action="#registro" autocomplete="off"><label class="field-label" for="name">Nome *</label><input id="name" class="name" placeholder="Seu nome" autocomplete="off" required maxlength="60" minlength="2" name="name"><button type="submit" class="action" id="submit" disabled>Confirmar presença</button><small class="privacy">Use um apelido, sem sobrenome. O nome informado será armazenado online e ficará visível a qualquer pessoa que confirmar presença.</small></form><div class="status" id="message" role="status" aria-live="polite"></div><div class="form-foot" id="form-foot">O link será exibido após o envio da confirmação</div></article></div>
 <article id="success" class="confirmation-paper" hidden aria-labelledby="confirmation-title"><span class="stamp">PRESENÇA CONFIRMADA</span><h3 id="confirmation-title" tabindex="-1">Você confirmou sua presença.</h3><p>Sua confirmação foi registrada. Use o link abaixo para acessar o temporizador.</p><p id="saved-name" hidden></p><div class="confirmation-actions"><a href="https://relogioonline.com.br/temporizador/Scaperoom/2026-12-17T10:00:00/" target="_blank" rel="noopener noreferrer" class="action" id="timer-link">Tempo para início <span aria-hidden="true">↗</span></a><button type="button" class="action" id="success-list">Ver participantes confirmados <span aria-hidden="true">♙</span></button><button type="button" class="action" id="another-person">Confirmar outra pessoa</button></div><p id="session-message" role="status" style="margin-top:14px;font-size:12px" hidden></p></article></section></main>
 <main id="timer" hidden class="timer-screen"><p class="eyebrow">Arquivo ADM / acesso ao temporizador</p><h1>O último turno</h1><div class="clock" id="clock">-- : -- : --</div><p id="clock-info">Aguardando programação do evento.</p><a class="action" href="?">Voltar ao convite</a></main>
-<footer><span>Arquivo ADM © Departamento de Arquivos Administrativos</span><span>Confirmação de presença</span></footer></div>
+<footer><span>Arquivo ADM © Departamento de Arquivos Administrativos</span><span>Confirmação de presença · v3.1</span></footer></div>
 <dialog id="participants" class="modal"><div class="modal-head"><span class="eyebrow">Arquivo ADM / registro</span><button type="button" class="close" id="close-list" aria-label="Fechar">×</button></div><h2>Participantes confirmados</h2><p id="participant-count" class="modal-note" role="status"></p><ul id="participant-list" class="participant-list"></ul><p id="list-mode" class="modal-note"></p></dialog>
 <script>
 
@@ -33,35 +33,45 @@ function clearDraft(){try{sessionStorage.removeItem(draftKey);}catch{}}
 function readDraft(){try{return sessionStorage.getItem(draftKey)||"";}catch{return "";}}
 function connect(){
  if(!connection) connection=(async()=>{
-  const base='https://www.gstatic.com/firebasejs/13.5.0/';
-  const [appSDK,authSDK,dbSDK]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
+  const base='https://www.gstatic.com/firebasejs/13.4.0/';
+  const [appSDK,authSDK,dbSDK]=await step('Carregamento do SDK',()=>Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]));
   const app=appSDK.initializeApp(firebaseConfig);
   const auth=authSDK.getAuth(app);
-  await auth.authStateReady();
+  await step('Restauração da sessão',()=>auth.authStateReady());
   const db=dbSDK.getFirestore(app);
   return {auth,db,authSDK,dbSDK};
  })().catch(err=>{connection=null;throw err});
  return connection;
 }
+async function step(stage, action){
+ try{return await action();}catch(err){const wrapped=new Error(err?.message||'Falha na operação');wrapped.code=err?.code||'sem-codigo';wrapped.stage=stage;throw wrapped;}
+}
 function normalized(s){return s.trim().replace(/\s+/g,' ')}
 function compare(s){return normalized(s).normalize('NFKC').toLocaleLowerCase('pt-BR')}
 function errorText(e){
- if(e.code==='auth/operation-not-allowed'||e.code==='auth/admin-restricted-operation')return 'A autenticação anônima ainda não está ativada no Firebase.';
- if(e.code==='permission-denied')return 'O banco recusou o acesso. Verifique as regras publicadas no Firestore.';
- if(e.code==='auth/unauthorized-domain')return 'O domínio do site não está autorizado no Firebase Authentication.';
- if(e.code==='unavailable'||e.code==='auth/network-request-failed')return 'Sem conexão com o banco. Verifique a internet e tente novamente.';
- if(e.code==='auth/too-many-requests')return 'Limite temporário de inscrições atingido. Tente novamente mais tarde.';
- return 'Não foi possível conectar ou registrar. Confira a internet e a configuração do Firebase.';
+ const code=String(e?.code||'sem-codigo');
+ const detail=' [Etapa: '+(e?.stage||'Firebase')+'; código: '+code+']';
+ if(e?.stage==='Carregamento do SDK')return 'Não foi possível carregar a biblioteca do Firebase. Abra o site no Chrome, confira a conexão e tente novamente.'+detail;
+ if(code==='auth/configuration-not-found')return 'Firebase Authentication não foi inicializado. Abra Authentication no console e ative o login anônimo.'+detail;
+ if(code==='auth/invalid-api-key'||code==='auth/app-not-authorized'||code==='auth/api-key-not-valid')return 'A configuração da chave do app Web foi recusada. Confira a configuração no Firebase.'+detail;
+ if(code==='failed-precondition'||code==='not-found')return 'Confira se o banco Firestore (default) foi criado no projeto correto.'+detail;
+
+ if(e.code==='auth/operation-not-allowed'||e.code==='auth/admin-restricted-operation')return 'A autenticação anônima ainda não está ativada no Firebase.'+detail;
+ if(e.code==='permission-denied')return 'O banco recusou o acesso. Verifique as regras publicadas no Firestore.'+detail;
+ if(e.code==='auth/unauthorized-domain')return 'O domínio do site não está autorizado no Firebase Authentication.'+detail;
+ if(e.code==='unavailable'||e.code==='auth/network-request-failed')return 'Sem conexão com o banco. Verifique a internet e tente novamente.'+detail;
+ if(e.code==='auth/too-many-requests')return 'Limite temporário de inscrições atingido. Tente novamente mais tarde.'+detail;
+ return 'Não foi possível conectar ou registrar. Envie este código para identificar a falha.'+detail;
 }
 async function register(name){
  const {auth,db,authSDK,dbSDK}=await connect();
- const user=auth.currentUser||(await authSDK.signInAnonymously(auth)).user;
+ const user=auth.currentUser||(await step('Login anônimo',()=>authSDK.signInAnonymously(auth))).user;
  const ref=dbSDK.doc(db,'participantes',user.uid);
- const existing=await dbSDK.getDocFromServer(ref);
+ const existing=await step('Consulta do registro',()=>dbSDK.getDocFromServer(ref));
  if(existing.exists()){
   if(compare(existing.data().nome)!==compare(name)) throw new Error('Este registro já foi enviado. Atualize a página e use Confirmar outra pessoa.');
  }else{
-  await dbSDK.setDoc(ref,{nome:name,confirmadoEm:dbSDK.serverTimestamp()});
+  await step('Gravação da presença',()=>dbSDK.setDoc(ref,{nome:name,confirmadoEm:dbSDK.serverTimestamp()}));
  }
  registered=true;
  return existing.exists()?existing.data().nome:name;
@@ -112,7 +122,7 @@ async function restore(){
  try{
   const {auth,db,dbSDK}=await connect();
   if(auth.currentUser){
-   const snap=await dbSDK.getDocFromServer(dbSDK.doc(db,'participantes',auth.currentUser.uid));
+   const snap=await step('Consulta da presença anterior',()=>dbSDK.getDocFromServer(dbSDK.doc(db,'participantes',auth.currentUser.uid)));
    if(snap.exists())confirmed(snap.data().nome);
   }
   $('message').textContent='';
